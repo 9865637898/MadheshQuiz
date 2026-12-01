@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -172,7 +173,7 @@
         <h2 id="detail-topic-title" style="font-size: 1.5rem; color: #2dd4bf; margin-top: 0;">Topic Title</h2>
         <div class="glass-card">
             <button class="btn btn-success" onclick="app.loadSet('A')">Set A - Free Preview (10 MCQs)</button>
-            <button id="btn-set-b" class="btn btn-premium" onclick="app.loadSet('B')">Set B - Premium MCQs 🔐</button>
+            <button id="btn-set-b" class="btn btn-primary" onclick="app.loadSet('B')">Set B - Free MCQs</button>
             <button id="btn-mistakes" class="btn btn-outline" style="border-color: #f43f5e; color: #f43f5e;" onclick="app.loadMistakes()">Practice Mistakes ⚠️ (<span id="mistake-count">0</span>)</button>
             <button class="btn btn-outline" style="margin-top: 10px;" onclick="app.showScreen('screen-dash')">← Back to Dashboard</button>
         </div>
@@ -250,7 +251,7 @@
         const app = {
             state: {
                 user: { name: "", qual: "" },
-                isPremium: false,
+                isPremium: true,
                 currentTopicId: null,
                 quizSet: [],
                 currentIndex: 0,
@@ -273,8 +274,7 @@
 
             init: function() {
                 const savedUser = localStorage.getItem('madesh_pro_user');
-                const savedPremium = localStorage.getItem('madesh_pro_premium');
-                if (savedPremium === 'true') this.state.isPremium = true;
+                this.state.isPremium = true;
                 if (savedUser) {
                     this.state.user = JSON.parse(savedUser);
                     this.buildDashboard();
@@ -316,13 +316,9 @@
                 document.getElementById('detail-topic-title').innerText = `${topic.id}: ${topic.title}`;
                 
                 const btnB = document.getElementById('btn-set-b');
-                if (this.state.isPremium) {
-                    btnB.innerText = "Set B - Unlocked ✔️";
-                    btnB.classList.replace('btn-premium', 'btn-primary');
-                } else {
-                    btnB.innerText = "Set B - Premium MCQs 🔐";
-                    btnB.classList.replace('btn-primary', 'btn-premium');
-                }
+                btnB.innerText = "Set B - Free MCQs";
+                btnB.classList.remove('btn-premium');
+                btnB.classList.add('btn-primary');
 
                 // Update Mistake Count UI
                 const mistakes = this.state.mistakeBank[topic.id] || [];
@@ -332,11 +328,6 @@
             },
 
             loadSet: async function(setType) {
-                if (setType === 'B' && !this.state.isPremium) {
-                    this.showScreen('screen-login');
-                    return;
-                }
-
                 try {
                     const response = await fetch(`json/${this.state.currentTopicId}.json`);
                     if (!response.ok) return alert("JSON File not found.");
